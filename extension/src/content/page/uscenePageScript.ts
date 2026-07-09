@@ -1,0 +1,1 @@
+console.log("[BTK PAGE] Page script loaded");

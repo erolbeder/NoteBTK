@@ -1,0 +1,50 @@
+{
+  "manifest_version": 3,
+  "name": "BTK AI Assistant",
+  "version": "1.0.0",
+  "description": "AI assistant for the BTK Akademi learning platform",
+  "permissions": ["sidePanel", "storage", "webRequest"],
+  "host_permissions": [
+    "https://www.btkakademi.gov.tr/*",
+    "https://cinema8.com/*",
+    "https://*.cinema8.com/*"
+  ],
+  "background": {
+    "service_worker": "src/background/index.ts",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.btkakademi.gov.tr/*"],
+      "js": ["src/content/index.tsx"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.btkakademi.gov.tr/*",
+        "https://cinema8.com/*",
+        "https://*.cinema8.com/*"
+      ],
+      "js": ["src/content/usceneInterceptorEntry.ts"],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ],
+  "side_panel": {
+    "default_path": "src/sidepanel/index.html"
+  },
+  "action": {
+    "default_popup": "src/popup/index.html",
+    "default_title": "BTK AI Assistant",
+    "default_icon": {
+      "16": "src/assets/icons/icon-16.png",
+      "48": "src/assets/icons/icon-48.png",
+      "128": "src/assets/icons/icon-128.png"
+    }
+  },
+  "icons": {
+    "16": "src/assets/icons/icon-16.png",
+    "48": "src/assets/icons/icon-48.png",
+    "128": "src/assets/icons/icon-128.png"
+  }
+}

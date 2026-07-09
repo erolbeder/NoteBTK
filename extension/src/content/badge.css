@@ -1,0 +1,54 @@
+:host {
+  all: initial;
+}
+
+.btk-badge {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 2147483647;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%);
+  color: #ffffff;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  box-shadow:
+    0 4px 14px rgba(37, 99, 235, 0.35),
+    0 2px 6px rgba(0, 0, 0, 0.12);
+  pointer-events: none;
+  user-select: none;
+  animation: btk-badge-enter 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.btk-badge__icon {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.btk-badge__text {
+  white-space: nowrap;
+}
+
+@keyframes btk-badge-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btk-badge {
+    animation: none;
+  }
+}

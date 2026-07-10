@@ -1,7 +1,9 @@
 export type MessageType =
   | "PING"
   | "SUBTITLE_DATA"
-  | "VIDEO_ID_FOUND";
+  | "VIDEO_ID_FOUND"
+  | "SUMMARY_REQUEST"
+  | "SUMMARY_RESPONSE";
 export interface PingMessage {
   type: "PING";
 }
@@ -16,10 +18,21 @@ export interface VideoIdMessage {
   type: "VIDEO_ID_FOUND";
   videoId: string;
 }
+export interface SummaryRequestMessage {
+  type: "SUMMARY_REQUEST";
+  mode: "short" | "detailed";
+}
+
+export interface SummaryResponseMessage {
+  type: "SUMMARY_RESPONSE";
+  summary: string;
+}
 export type MessagePayload =
   | PingMessage
   | SubtitleDataMessage
-  | VideoIdMessage;
+  | VideoIdMessage
+  | SummaryRequestMessage
+  | SummaryResponseMessage;
 export interface MessageResponse {
   ok: boolean;
   source?: string;
@@ -66,9 +79,20 @@ function isVideoIdMessage(
     "videoId" in message
   );
 }
+function isSummaryRequestMessage(
+  message: unknown,
+): message is SummaryRequestMessage {
+  return (
+    typeof message === "object" &&
+    message !== null &&
+    "type" in message &&
+    message.type === "SUMMARY_REQUEST"
+  );
+}
 
 export {
   isSubtitleDataMessage,
   isVideoIdMessage,
+  isSummaryRequestMessage,
 };
 

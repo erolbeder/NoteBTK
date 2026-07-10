@@ -1,71 +1,145 @@
+import { summarize } from "@/services/summaryApi";
 import { useEffect, useState } from "react";
+import "./App.css";
+import { VideoCard } from "./components/VideoCard";
+import type { LessonData } from "@/types/lesson";
+import { Header } from "./components/Header";
+import {
+  Sparkles,
+  LoaderCircle,
+} from "lucide-react";
+import { ActionBar } from "./components/ActionBar";
+import { SummaryCard } from "./components/SummaryCard";
+import { TranscriptAccordion } from "./components/TranscriptAccordion";
+import { ModeSelector } from "./components/ModeSelector";
 
-import { EXTENSION_NAME } from "@/utils/constants";
-
-interface TranscriptData {
-  videoId: string;
-  transcript: string;
-}
+type SummaryMode = "short" | "detailed";
 
 export function App(): React.ReactElement {
-  const [data, setData] = useState<TranscriptData | null>(null);
+  const [data, setData] = useState<LessonData | null>(null);
+  const [mode, setMode] = useState<SummaryMode>("short");
+  const [summary, setSummary] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [activeTab, setActiveTab] = useState<"summary" | "transcript">("summary");
 
   useEffect(() => {
-    chrome.storage.session.get("transcript").then((result) => {
-      if (result.transcript) {
-        setData(result.transcript as TranscriptData);
-      }
-    });
+  chrome.storage.session.get("lesson").then((result) => {
+    if (result.lesson) {
+      setData(result.lesson as LessonData);
+    }
+  });
 
-    const listener = (
-      changes: { [key: string]: chrome.storage.StorageChange },
-      areaName: string,
-    ) => {
-      if (areaName !== "session") {
-        return;
-      }
+  const listener = (
+    changes: { [key: string]: chrome.storage.StorageChange },
+    areaName: string,
+  ) => {
+    if (areaName !== "session") return;
 
-      if (changes.transcript?.newValue) {
-        setData(changes.transcript.newValue as TranscriptData);
-      }
-    };
+    if (changes.lesson?.newValue) {
+      setData(changes.lesson.newValue as LessonData);
+    }
+  };
 
-    chrome.storage.onChanged.addListener(listener);
+  chrome.storage.onChanged.addListener(listener);
 
-    return () => {
-      chrome.storage.onChanged.removeListener(listener);
-    };
-  }, []);
+  return () => {
+    chrome.storage.onChanged.removeListener(listener);
+  };
+}, []);
 
+  async function handleGenerate() {
+  if (!data) return;
+
+  try {
+    setLoading(true);
+    setSummary("");
+
+    const result = await summarize(data.transcript, mode);
+
+    setSummary(result);
+  } catch (err) {
+    console.error(err);
+    setSummary("Özet oluşturulamadı.");
+  } finally {
+    setLoading(false);
+  }
+}
+
+async function handleCopy() {
+  if (!summary) return;
+
+  await navigator.clipboard.writeText(summary);
+
+  setCopied(true);
+
+  setTimeout(() => setCopied(false), 2000);
+}
   return (
-    <div className="panel panel--wide">
-      <header className="panel__header">
-        <span className="panel__icon">🤖</span>
-
-        <h1 className="panel__title">{EXTENSION_NAME}</h1>
-      </header>
+    <div className="container">
+    <Header />
 
       {!data ? (
-        <p>Henüz transcript bulunamadı.</p>
+        <p>Transcript bulunamadı.</p>
       ) : (
         <>
-          <h2>Video</h2>
+          <VideoCard lesson={data} />
 
-          <code>{data.videoId}</code>
+          <ModeSelector
+  mode={mode}
+  onChange={setMode}
+  disabled={loading}
+/>
 
-          <h2 style={{ marginTop: 20 }}>Transcript</h2>
+          <button
+  className="generate-btn"
+  onClick={handleGenerate}
+  disabled={loading}
+>
+            {loading ? (
+  <>
+    <LoaderCircle size={18} className="spin" />
+    Oluşturuluyor...
+  </>
+) : (
+  <>
+    <Sparkles size={18} />
+    AI Özet Oluştur
+  </>
+)}
+          </button>
+          {summary && (
+  <ActionBar
+    copied={copied}
+    onCopy={handleCopy}
+    onRegenerate={handleGenerate}
+    disabled={loading}
+  />
+)}
+<div className="tabs">
+  <button
+    className={`tab ${activeTab === "summary" ? "active" : ""}`}
+    onClick={() => setActiveTab("summary")}
+  >
+    📝 Özet
+  </button>
 
-          <pre
-            style={{
-              whiteSpace: "pre-wrap",
-              fontSize: 13,
-              lineHeight: 1.5,
-              maxHeight: 500,
-              overflowY: "auto",
-            }}
-          >
-            {data.transcript}
-          </pre>
+  <button
+    className={`tab ${activeTab === "transcript" ? "active" : ""}`}
+    onClick={() => setActiveTab("transcript")}
+  >
+    📄 Transcript
+  </button>
+</div>
+         {activeTab === "summary" && (
+  <SummaryCard
+    loading={loading}
+    summary={summary}
+  />
+)}
+          {activeTab === "transcript" && (
+  <TranscriptAccordion transcript={data.transcript} />
+)}
         </>
       )}
     </div>

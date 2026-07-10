@@ -6,10 +6,10 @@ export function TranscriptAccordion({
   transcript,
 }: Props) {
   return (
-    <details>
-      <summary>Transcript</summary>
-
-      <pre>{transcript}</pre>
-    </details>
+    <div className="summary">
+      <pre className="transcript-content">
+        {transcript}
+      </pre>
+    </div>
   );
 }

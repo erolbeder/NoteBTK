@@ -1,14 +1,19 @@
-import { Bot } from "lucide-react";
+import { Brain } from "lucide-react";
 
 export function Header() {
   return (
-    <header className="panel__header">
-      <Bot size={22} />
+    <header className="header">
+      <div className="header-left">
+        <div className="logo">
+          <Brain size={22} />
+        </div>
 
-      <div>
-        <h1>BTK AI Assistant</h1>
-
-        <p>Video AI Summary</p>
+        <div>
+          <h1 className="title">NoteBTK</h1>
+          <p className="subtitle">
+            Yapay zekâ destekli ders asistanı
+          </p>
+        </div>
       </div>
     </header>
   );

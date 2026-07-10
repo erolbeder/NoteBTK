@@ -1,19 +1,23 @@
-interface Props {
+import ReactMarkdown from "react-markdown";
+
+interface SummaryCardProps {
+  loading: boolean;
   summary: string;
 }
 
-export function SummaryCard({ summary }: Props) {
-  if (!summary) {
-    return (
-      <div className="summary-card">
-        <p>Henüz özet oluşturulmadı.</p>
-    </div>
-    );
-  }
-
+export function SummaryCard({
+  loading,
+  summary,
+}: SummaryCardProps) {
   return (
-    <div className="summary-card">
-      {summary}
+    <div className="summary">
+      {loading ? (
+        <div className="skeleton" />
+      ) : summary ? (
+        <ReactMarkdown>{summary}</ReactMarkdown>
+      ) : (
+        "Henüz özet oluşturulmadı."
+      )}
     </div>
   );
 }

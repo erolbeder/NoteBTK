@@ -120,7 +120,8 @@ void fetchTranscript(videoId)
       videoId,
       error,
     });
-  }); }
+  });;
+  }
 
 /**
  * Observes real page-initiated requests to Cinema8 ld.json endpoints.

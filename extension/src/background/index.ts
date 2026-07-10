@@ -1,6 +1,7 @@
 import {
   isSubtitleDataMessage,
   isVideoIdMessage,
+  isSummaryRequestMessage,
 } from "@/services/messaging";
 import { startCinema8NetworkObserver } from "@/services/cinema8NetworkObserver";
 import { EXTENSION_NAME } from "@/utils/constants";
@@ -23,7 +24,7 @@ async function initialize(): Promise<void> {
     });
   });
 
-  chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
     if (message.type === "PING") {
       sendResponse({
         ok: true,
@@ -60,6 +61,26 @@ async function initialize(): Promise<void> {
 
       return true;
     }
+    if (isSummaryRequestMessage(message)) {
+  const transcriptResult = await chrome.storage.session.get("transcript");
+
+  const transcript = transcriptResult.transcript?.transcript ?? "";
+
+  await chrome.storage.session.set({
+    summary: {
+      status: "success",
+      mode: message.mode,
+      summary:
+        message.mode === "short"
+          ? `⚡ Kısa Özet\n\n${transcript.substring(0, 300)}...`
+          : `📚 Detaylı Ders Notu\n\n${transcript.substring(0, 1000)}...`,
+    },
+  });
+
+  sendResponse({ ok: true });
+
+  return true;
+}
 
     logger.debug("Unhandled message", {
       message,

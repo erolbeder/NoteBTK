@@ -3,10 +3,13 @@ import {
   isCinema8LdJsonRequestUrl,
 } from "@/utils/cinema8Api";
 import { logger } from "@/utils/logger";
+
 import {
   fetchTranscript,
   subtitleToText,
-} from "@/services/cinema8Transcript";
+}
+ from "@/services/cinema8Transcript";
+ 
 
 export interface Cinema8LdJsonNetworkCapture {
   requestId: string;
@@ -95,25 +98,29 @@ if (!match) {
 const videoId = match[1];
 
 void fetchTranscript(videoId)
-  .then((json) => {
+  .then(async (json) => {
     const transcript = subtitleToText(
       Array.isArray(json.subtitle) ? json.subtitle : [],
     );
 
-    logger.info("Auto transcript", {
+    await chrome.storage.session.set({
+      transcript: {
+        videoId,
+        transcript,
+      },
+    });
+
+    logger.info("Transcript stored", {
       videoId,
       length: transcript.length,
     });
-
-    console.log(transcript.substring(0, 1000));
   })
   .catch((error) => {
     logger.error("Transcript fetch failed", {
       videoId,
       error,
     });
-  });
-}
+  }); }
 
 /**
  * Observes real page-initiated requests to Cinema8 ld.json endpoints.

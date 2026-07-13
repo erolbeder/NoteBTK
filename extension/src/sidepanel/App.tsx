@@ -12,6 +12,8 @@ import { ActionBar } from "./components/ActionBar";
 import { SummaryCard } from "./components/SummaryCard";
 import { TranscriptAccordion } from "./components/TranscriptAccordion";
 import { ModeSelector } from "./components/ModeSelector";
+import { LoadingCard } from "./components/LoadingCard";
+import { SummaryInfo } from "./components/SummaryInfo";
 
 type SummaryMode = "short" | "detailed";
 
@@ -64,7 +66,8 @@ export function App(): React.ReactElement {
   } finally {
     setLoading(false);
   }
-}
+  } 
+
 
 async function handleCopy() {
   if (!summary) return;
@@ -131,11 +134,17 @@ async function handleCopy() {
     📄 Transcript
   </button>
 </div>
-         {activeTab === "summary" && (
-  <SummaryCard
-    loading={loading}
-    summary={summary}
-  />
+{summary && (
+    <SummaryInfo mode={mode} />
+)}
+         {activeTab === "summary" &&
+(
+    loading
+    ? <LoadingCard/>
+    : <SummaryCard
+        loading={false}
+        summary={summary}
+      />
 )}
           {activeTab === "transcript" && (
   <TranscriptAccordion transcript={data.transcript} />

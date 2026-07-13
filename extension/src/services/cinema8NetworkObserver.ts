@@ -104,11 +104,13 @@ void fetchTranscript(videoId)
     );
 
     await chrome.storage.session.set({
-      transcript: {
-        videoId,
-        transcript,
-      },
-    });
+  lesson: {
+    videoId,
+    title: "BTK Akademi Dersi",
+    duration: null,
+    transcript,
+  },
+});
 
     logger.info("Transcript stored", {
       videoId,
